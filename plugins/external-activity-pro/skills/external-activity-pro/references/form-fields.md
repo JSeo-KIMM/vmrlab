@@ -69,7 +69,7 @@ const pos = n => { const e = Array.from(document.querySelectorAll('input'))
 | 요청기관명 | `DMND_ORG_NM` | 텍스트 | |
 | 연락처 | `DMND_INSTT_CTTPC_INFO` | 텍스트 | 요청기관 담당자 전화 |
 | 담당부서(담당자) | `DMND_INSTT_DEPT_NM` | 텍스트 | `부서(이름)` |
-| 지역 | `WORK_PLC_NM` | 검색 팝업 | 필수. 조작법 미확인 |
+| 지역 | `WORK_PLC_NM` | 검색 팝업 | 필수. 돋보기 → 이동구간검색 팝업 (아래 "입력 순서와 팝업") |
 | 장소 | `WORK_PLC` | 텍스트 | 온라인이면 `온라인(시스템 이름)` |
 | 주제 또는 내용 | `LCTE_CONT` | 텍스트 | 전공과목명, 연구과제명, 교육과정명, 회의명, 행사명 등 |
 | 활동 사유 | `ACTV_RSN` | 텍스트 | 횟수초과 시에만 쓰는 칸으로 보임 (미확인) |
@@ -90,7 +90,47 @@ const pos = n => { const e = Array.from(document.querySelectorAll('input'))
 **활동유형 — 구분이 "기타 대외활동"일 때**
 `405-130` 서면심사·자문(기고 제외) · `405-140` 법령에 따른 위원회 참석 · `405-150` 기획보고서 작성 · `405-070` 기타
 
-**활동유형 — 구분이 "외부강의 등"일 때**: 아직 읽어 보지 못함. 처음 만나면 읽어서 여기에 적는다.
+**활동유형 — 구분이 "외부강의 등"(`404-140`)일 때**
+`405-050` 발표,토론 · `405-090` 심사, 평가, 자문(기술자문 제외), 의결 · `405-100` 회의 · `405-110` 강의, 강연(겸직교수 제외) · `405-120` 기고(서면심사·자문 제외)
+
+## 입력 순서와 팝업 (2026-12-01 두 번째 사례에서 확인)
+
+권장 순서: 구분 → 활동유형 → 텍스트 칸 → 기간 → **복무구분** → 시작·종료시간 → 활동형태 → 대가여부 → 대가총액 → 지역.
+
+- 구분을 "외부강의 등"으로 고르면 "외부강의등 안내" 팝업이 뜬다. `닫기`로 닫는다.
+  팝업이 떠 있는 동안 누른 키는 버려지므로, 활동유형은 팝업을 닫은 뒤 고르고 값을 읽어 확인한다.
+- **복무구분이 비어 있는 상태에서 시간·총시간 칸을 누르면 복무 연계(실제복무유형) 팝업이 뜨고 입력이 안 된다.**
+  복무구분을 먼저 고르면 뜨지 않는다. 떴으면 선택 없이 X로 닫는다.
+- 시간 칸(`##:##` 마스크)은 클릭 → `ctrl+a` → `1600` 식으로 입력. ctrl+a 없이 치면 클릭 위치부터 들어가 `__:16`처럼 깨진다.
+  종료시간 뒤 `Tab`을 누르면 총시간이 자동 계산된다(16:00~17:30 → 1.5).
+- 대가있음 라디오를 누르면 "대가있음 안내" 팝업이 뜬다. `닫기`로 닫은 뒤 대가총액을 입력한다.
+- **지역**: 돋보기 클릭 → "이동구간검색" 팝업 → 지역명 칸 클릭 → 도시명(예: `대구`) 입력 → `Enter` → 결과 행 더블클릭.
+- 대가 칸들(`PICE_TOT_AMT` 등)은 `window.__frm`이 아니라 다른 탭페이지(`tab01.Tabpage2`)에 있다. DOM input의 `value`로 읽는다:
+  `document.querySelectorAll('input')` 중 id에 `.PICE_TOT_AMT:`가 든 것.
+
+## 공문 첨부 (2026-12-01 성공)
+
+첨부 영역은 폼의 `import1` 컴포넌트다. 그 안의 `fileDialog._handle`이 실제 `input[type=file]`인데 숨은 iframe 안에 있어
+`find`/`read_page`로 ref를 얻을 수 없다. 그래서 임시 input을 거친다.
+
+1. 첨부 폼 잡기와 임시 input 만들기 (`javascript_tool`):
+   ```js
+   let p = window.__frm; while (p && !(p.import1 || (p.form && p.form.import1)) && p.parent) p = p.parent;
+   window.__imp = (p.import1 || p.form.import1).form;
+   const t = document.createElement('input'); t.type = 'file'; t.id = 'claude_tmp_file';
+   t.setAttribute('aria-label', 'claude temp file upload');
+   t.style.cssText = 'position:fixed;left:4px;bottom:4px;z-index:999999;width:220px;height:24px;background:#fff';
+   document.body.appendChild(t);
+   ```
+2. `find`로 "claude temp file upload input"을 찾아 ref를 얻고, `file_upload`로 공문 파일을 그 ref에 올린다.
+3. 폼의 FileDialog로 넘기고 임시 input 지우기:
+   ```js
+   const t = document.getElementById('claude_tmp_file'); const h = window.__imp.fileDialog._handle;
+   const dt = new DataTransfer(); for (const f of t.files) dt.items.add(f);
+   h.files = dt.files; h.dispatchEvent(new Event('change', {bubbles: true})); t.remove();
+   await new Promise(r => setTimeout(r, 1500)); window.__imp.ds_files.getRowCount()   // 1 늘어야 한다
+   ```
+4. 스크린샷으로 첨부 목록에 파일명이 보이는지 확인한다. "파일추가" 버튼은 누르지 않는다.
 
 **복무구분**
 `422-010` 국내출장 · `422-020` 시내출장 · `422-030` 휴가 · `422-040` 외출 · `422-050` 근무외 시간 · `422-060` 원내겸직 · `422-070` 국외출장
