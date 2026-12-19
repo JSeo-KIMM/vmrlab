@@ -9,6 +9,10 @@ description: "Revises academic papers based on peer review comments. Reads a rev
 
 ---
 
+새로 쓰는 문장은 `paper-write-pro` 스킬의 문장 규칙(2절)과 그림·표·인용 규칙(4절)을 따릅니다.
+
+---
+
 ## 실행 개요
 
 리뷰 파일(`review-*.md`)과 논문 파일(`.pdf` 또는 `.md`)을 입력받아, 리뷰 코멘트를 논문에 반영합니다.

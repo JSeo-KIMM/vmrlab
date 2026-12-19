@@ -10,6 +10,8 @@ Academic paper toolkit for robotics and kinematics research.
 | `/research-paper-pro:convert <file>` | Convert PDF to Obsidian-compatible Markdown |
 | `/research-paper-pro:revise <review> <paper>` | Apply tracked revisions based on a review file |
 | `/research-paper-pro:paper-draft-pro <draft>` | Polish a casual Korean draft into academic Markdown (optional EN version) |
+| `/research-paper-pro:write <draft> [request]` | Co-write and edit a draft with the author under the writing rules |
+| `/research-paper-pro:check <draft>` | Review a draft without editing: numbering order, contradictions, numbers, wording |
 | `/research-paper-pro:paper-style-conversion-pro <draft> <template>` | Convert a draft .md into a .docx formatted to a journal/conference template |
 
 ## Examples
@@ -28,6 +30,10 @@ Academic paper toolkit for robotics and kinematics research.
 # Polish a Korean draft into an academic-style manuscript
 /research-paper-pro:paper-draft-pro ./my_draft.md
 
+# Edit a draft together with the author, or review it without editing
+/research-paper-pro:write ./my_draft.md 초록을 다시 써줘
+/research-paper-pro:check ./my_draft.md
+
 # Convert a draft into a journal/conference template-formatted .docx
 /research-paper-pro:paper-style-conversion-pro ./my_draft.md ./journal_form.docx
 ```
@@ -38,6 +44,8 @@ Academic paper toolkit for robotics and kinematics research.
 - **commands/convert.md** — Entry point for PDF conversion
 - **commands/revise.md** — Entry point for revision based on review
 - **commands/paper-draft-pro.md** — Entry point for Korean draft polishing
+- **commands/write.md** — Entry point for co-writing a draft under the writing rules
+- **commands/check.md** — Entry point for a read-only draft check
 - **commands/paper-style-conversion-pro.md** — Entry point for template style conversion
 - **agents/paper-reviewer.md** — Robotics & kinematics PhD reviewer agent
 - **agents/paper-converter.md** — PDF-to-Markdown conversion agent
@@ -49,6 +57,8 @@ Academic paper toolkit for robotics and kinematics research.
 - **skills/paper-pdf-to-md/scripts/extract_images.py** — Figure extraction script
 - **skills/paper-reviser-pro/** — Tracked-changes revision rules
 - **skills/paper-draft-pro/** — Korean draft polishing rules (word count control, [] directive handling, EN translation)
+- **skills/paper-write-pro/** — Writing rules collected from the author's feedback (workflow, sentences, sections, figures/tables/citations, full-draft check)
+- **skills/paper-write-pro/scripts/check_numbering.py** — Figure/table/reference numbering and Korean particle checker
 - **skills/paper-style-conversion-pro/** — Template style conversion rules (template analysis, style mapping, native Word equations)
 - **skills/paper-style-conversion-pro/scripts/analyze_template.py** — Template style/margin analyzer
 - **skills/paper-style-conversion-pro/scripts/build_paper.py** — Spec-JSON-to-.docx builder with LaTeX→OMML equations
